@@ -62,6 +62,7 @@ app.get(['/health', '/api/citas/health'], (_req, res) => {
   res.status(200).json({
     status: 'ok',
     service: 'citas-service',
+    sede: 'VetCare Sur - San Vicente de Canete (CI/CD OIDC)',
     version: APP_VERSION,
     pod: os.hostname(),
     upstreams: { mascotas: MASCOTAS_SERVICE_URL, facturacion: FACTURACION_SERVICE_URL },
