@@ -11,7 +11,7 @@
 | Sesión | Fecha | Actividad realizada | Horas encendido | Créditos inicio (USD) | Créditos fin (USD) | Consumo estimado (USD) |
 |---|---|---|---:|---:|---:|---:|
 | AP7 (previa) | 2026-12-03 | Despliegue y validación completa AP7 + `terraform destroy` (`0` huérfanos) | ~2.5 h | `$100.00` | `$120.00`* | `~$1.10` (pendiente corte 24 h) |
-| AP10 — Sesión 1 | 2026-12-04 (19:54–...) | Despliegue Terraform (91 recursos: VPC, EKS, RDS, S3/CF, Secrets, SNS), pruebas E2E, HPA, CI/CD, alarma SNS, video y `terraform destroy` | *(actualizar al destruir)* | `$120.00` | *(verificar al finalizar)* | `~$1.20` |
+| AP10 — Sesión 1 | 2026-12-04 (19:54–21:51) | Despliegue Terraform (92 recursos: VPC, EKS, RDS, S3/CF, Secrets, SNS), pruebas E2E, HPA (`k6`), CI/CD OIDC, alarma SNS, video y `terraform destroy` (`92 destroyed`, `0` huérfanos) | ~1.95 h | `$120.00` | `$120.00`* | `~$0.80` |
 
 > *Nota de Billing AWS:* El 2026-12-04 la cuenta recibió `$20.00` adicionales por la actividad *Explore AWS: Launch an instance using EC2* (total `$120.00` disponibles); AWS Billing actualiza los importes utilizados con un desfase aproximado de 24 horas. Todos los microservicios se desarrollaron y probaron primero en local con `docker compose` (`$0 USD`) antes de levantar AWS. Al finalizar la grabación del video se ejecuta `scripts/destroy-all.ps1` para dejar `$0/h` de consumo.
 
