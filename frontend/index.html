@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VetCare Sur — Clínica Veterinaria Cloud (AWS EKS + RDS)</title>
+  <style>
+    :root {
+      --bg: #0b1324;
+      --surface: #131f37;
+      --surface-2: #1b2b4a;
+      --border: #2c4066;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --teal: #14b8a6;
+      --teal-dark: #0d9488;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #132844 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+    header h1 { font-size: 1.45rem; }
+    header p { color: var(--muted); font-size: 0.88rem; margin-top: 3px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(20, 184, 166, 0.14);
+      border: 1px solid rgba(20, 184, 166, 0.35);
+      color: #5eead4;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tag {
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+    }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 8px; margin-bottom: 3px; }
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    button {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 8px;
+      background: var(--teal);
+      color: #042f2e;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.86rem;
+    }
+    button:hover { background: var(--teal-dark); color: #fff; }
+    button.sm { margin-top: 6px; padding: 5px 10px; font-size: 0.76rem; }
+    button.amber { background: var(--amber); color: #451a03; }
+    .msg { font-size: 0.8rem; min-height: 18px; color: #5eead4; }
+    .msg.err { color: #fca5a5; }
+    .list { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
+    .item {
+      background: rgba(11, 19, 36, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+    .item strong { font-size: 0.9rem; }
+    .meta { color: var(--muted); font-size: 0.76rem; margin-top: 3px; }
+    .status-ok { color: #34d399; font-weight: 700; }
+    .status-pend { color: #fbbf24; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>VetCare Sur — Plataforma Clínica Veterinaria</h1>
+        <p>S3 Privado + CloudFront (OAC) → ALB Ingress → 3 Microservicios en Amazon EKS → Amazon RDS PostgreSQL Privado</p>
+      </div>
+      <div class="pills">
+        <span class="pill" id="badge-mascotas">mascotas: ...</span>
+        <span class="pill" id="badge-citas">citas: ...</span>
+        <span class="pill" id="badge-facturacion">facturación: ...</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- 1. Mascotas Service -->
+      <section class="card">
+        <h2>1. Mascotas <span class="tag">mascotas-service</span></h2>
+        <form id="form-mascota">
+          <label>Nombre de mascota</label>
+          <input id="m-nombre" placeholder="Ej. Toby" required />
+          <label>Especie</label>
+          <select id="m-especie">
+            <option value="Perro">Perro</option>
+            <option value="Gato">Gato</option>
+            <option value="Conejo">Conejo</option>
+            <option value="Ave">Ave</option>
+          </select>
+          <label>Raza</label>
+          <input id="m-raza" value="Mestizo" />
+          <label>Propietario</label>
+          <input id="m-propietario" placeholder="Ej. Hugo Fernández" required />
+          <label>Teléfono</label>
+          <input id="m-telefono" placeholder="987654321" />
+          <button type="submit">Registrar Mascota (CU-01)</button>
+          <div class="msg" id="msg-mascota"></div>
+        </form>
+        <div class="list" id="list-mascotas"></div>
+      </section>
+
+      <!-- 2. Citas Service (calls mascotas-service + facturacion-service) -->
+      <section class="card">
+        <h2>2. Citas Médicas <span class="tag">citas-service · HPA</span></h2>
+        <form id="form-cita">
+          <label>Mascota (valida vía mascotas-service)</label>
+          <select id="c-mascota" required></select>
+          <label>Motivo de atención</label>
+          <input id="c-motivo" placeholder="Ej. Vacuna antirrábica" required />
+          <label>Veterinario</label>
+          <input id="c-vet" value="Dra. Valeria Quispe" />
+          <label>Fecha</label>
+          <input id="c-fecha" type="date" required />
+          <label>Costo consulta (S/)</label>
+          <input id="c-costo" type="number" step="0.50" value="75.00" required />
+          <button type="submit">Agendar Cita + Boleta (CU-02)</button>
+          <div class="msg" id="msg-cita"></div>
+        </form>
+        <div class="list" id="list-citas"></div>
+      </section>
+
+      <!-- 3. Facturación Service -->
+      <section class="card">
+        <h2>3. Facturación <span class="tag">facturacion-service</span></h2>
+        <div class="meta">Boletas generadas automáticamente por <code>citas-service</code> vía Service de Kubernetes. Registra el pago simulado (CU-03):</div>
+        <button type="button" onclick="refreshAll()">Refrescar Todo</button>
+        <div class="msg" id="msg-fact"></div>
+        <div class="list" id="list-boletas"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    document.getElementById('c-fecha').value = new Date().toISOString().slice(0, 10);
+
+    async function loadHealth() {
+      const checks = [
+        ['mascotas', '/api/mascotas/health', 'badge-mascotas'],
+        ['citas', '/api/citas/health', 'badge-citas'],
+        ['facturación', '/api/facturacion/health', 'badge-facturacion'],
+      ];
+      for (const [label, url, elId] of checks) {
+        try {
+          const r = await fetch(url);
+          const d = await r.json();
+          document.getElementById(elId).textContent = `${label}: ${d.version || 'ok'}`;
+        } catch {
+          document.getElementById(elId).textContent = `${label}: offline`;
+        }
+      }
+    }
+
+    async function loadMascotas() {
+      const r = await fetch('/api/mascotas');
+      const d = await r.json();
+      const sel = document.getElementById('c-mascota');
+      const list = document.getElementById('list-mascotas');
+      sel.innerHTML = (d.mascotas || []).map(m =>
+        `<option value="${m.id}">#${m.id} ${esc(m.nombre)} (${esc(m.especie)} - ${esc(m.propietario)})</option>`
+      ).join('');
+      list.innerHTML = (d.mascotas || []).map(m => `
+        <div class="item">
+          <strong>#${m.id} ${esc(m.nombre)}</strong> · ${esc(m.especie)} (${esc(m.raza)})
+          <div class="meta">Dueño: ${esc(m.propietario)} ${m.telefono ? '· ' + esc(m.telefono) : ''}</div>
+        </div>
+      `).join('') || '<div class="meta">Sin mascotas registradas</div>';
+    }
+
+    async function loadCitas() {
+      const r = await fetch('/api/citas');
+      const d = await r.json();
+      const list = document.getElementById('list-citas');
+      list.innerHTML = (d.citas || []).map(c => `
+        <div class="item">
+          <strong>Cita #${c.id} · ${esc(c.mascota_nombre)}</strong>
+          <div class="meta">${esc(c.motivo)} · ${esc(c.veterinario)} · ${esc(c.fecha_cita)}</div>
+          <div class="meta">
+            Estado: <span class="${c.estado === 'COMPLETADA' ? 'status-ok' : 'status-pend'}">${esc(c.estado)}</span>
+            · Boleta #${c.boleta_id ?? '—'} · S/ ${Number(c.costo_estimado).toFixed(2)}
+          </div>
+          ${c.estado !== 'COMPLETADA' ? `<button class="sm" onclick="completarCita(${c.id})">Completar Cita (CU-04)</button>` : ''}
+        </div>
+      `).join('') || '<div class="meta">Sin citas agendadas</div>';
+    }
+
+    async function loadBoletas() {
+      const r = await fetch('/api/facturacion/boletas');
+      const d = await r.json();
+      const list = document.getElementById('list-boletas');
+      list.innerHTML = (d.boletas || []).map(b => `
+        <div class="item">
+          <strong>${esc(b.codigo)}</strong> · S/ ${Number(b.monto).toFixed(2)}
+          <div class="meta">Cita #${b.cita_id} · ${esc(b.propietario)}</div>
+          <div class="meta">${esc(b.concepto)}</div>
+          <div class="meta">
+            Pago: <span class="${b.estado_pago === 'PAGADO' ? 'status-ok' : 'status-pend'}">${esc(b.estado_pago)}</span>
+            ${b.metodo_pago ? ' (' + esc(b.metodo_pago) + ')' : ''}
+          </div>
+          ${b.estado_pago !== 'PAGADO' ? `<button class="sm amber" onclick="pagarBoleta(${b.id})">Pagar con Yape (CU-03)</button>` : ''}
+        </div>
+      `).join('') || '<div class="meta">Sin boletas emitidas</div>';
+    }
+
+    async function refreshAll() {
+      await Promise.all([loadHealth(), loadMascotas(), loadCitas(), loadBoletas()]);
+    }
+
+    document.getElementById('form-mascota').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('msg-mascota');
+      msg.className = 'msg'; msg.textContent = 'Guardando...';
+      try {
+        const res = await fetch('/api/mascotas', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nombre: document.getElementById('m-nombre').value,
+            especie: document.getElementById('m-especie').value,
+            raza: document.getElementById('m-raza').value,
+            propietario: document.getElementById('m-propietario').value,
+            telefono: document.getElementById('m-telefono').value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Error');
+        msg.textContent = `Mascota #${data.mascota.id} registrada en mascotas_schema.`;
+        e.target.reset();
+        await refreshAll();
+      } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; }
+    });
+
+    document.getElementById('form-cita').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('msg-cita');
+      msg.className = 'msg'; msg.textContent = 'Validando mascota y generando boleta...';
+      try {
+        const res = await fetch('/api/citas', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mascota_id: Number(document.getElementById('c-mascota').value),
+            motivo: document.getElementById('c-motivo').value,
+            veterinario: document.getElementById('c-vet').value,
+            fecha_cita: document.getElementById('c-fecha').value,
+            costo_estimado: Number(document.getElementById('c-costo').value),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Error');
+        msg.textContent = `Cita #${data.cita.id} creada y Boleta ${data.boleta ? data.boleta.codigo : ''} emitida.`;
+        document.getElementById('c-motivo').value = '';
+        await refreshAll();
+      } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; }
+    });
+
+    window.completarCita = async (id) => {
+      const res = await fetch(`/api/citas/${id}/completar`, { method: 'PATCH' });
+      if (res.ok) {
+        document.getElementById('msg-cita').textContent = `Cita #${id} marcada como COMPLETADA.`;
+        await refreshAll();
+      }
+    };
+
+    window.pagarBoleta = async (id) => {
+      const res = await fetch(`/api/facturacion/boletas/${id}/pagar`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ metodo_pago: 'Yape' }),
+      });
+      if (res.ok) {
+        document.getElementById('msg-fact').textContent = `Boleta #${id} pagada exitosamente (simulado).`;
+        await refreshAll();
+      }
+    };
+
+    refreshAll();
+  </script>
+</body>
+</html>

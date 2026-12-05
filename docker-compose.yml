@@ -1,0 +1,83 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: vetcare_admin
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:-VetCareLocal2026!}
+      POSTGRES_DB: vetcare_db
+    ports:
+      - "5439:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vetcare_admin -d vetcare_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mascotas-service:
+    build: ./services/mascotas-service
+    environment:
+      PORT: "3001"
+      APP_VERSION: "v1.0.0-local"
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: vetcare_db
+      DB_USER: vetcare_admin
+      DB_PASSWORD: ${LOCAL_DB_PASSWORD:-VetCareLocal2026!}
+      DB_SSL: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "3001:3001"
+
+  facturacion-service:
+    build: ./services/facturacion-service
+    environment:
+      PORT: "3003"
+      APP_VERSION: "v1.0.0-local"
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: vetcare_db
+      DB_USER: vetcare_admin
+      DB_PASSWORD: ${LOCAL_DB_PASSWORD:-VetCareLocal2026!}
+      DB_SSL: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "3003:3003"
+
+  citas-service:
+    build: ./services/citas-service
+    environment:
+      PORT: "3002"
+      APP_VERSION: "v1.0.0-local"
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: vetcare_db
+      DB_USER: vetcare_admin
+      DB_PASSWORD: ${LOCAL_DB_PASSWORD:-VetCareLocal2026!}
+      DB_SSL: "false"
+      MASCOTAS_SERVICE_URL: http://mascotas-service:3001
+      FACTURACION_SERVICE_URL: http://facturacion-service:3003
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mascotas-service:
+        condition: service_started
+      facturacion-service:
+        condition: service_started
+    ports:
+      - "3002:3002"
+
+  frontend:
+    image: nginxinc/nginx-unprivileged:1.27-alpine
+    volumes:
+      - ./frontend/index.html:/usr/share/nginx/html/index.html:ro
+      - ./frontend/nginx.local.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - mascotas-service
+      - citas-service
+      - facturacion-service
+    ports:
+      - "8090:8080"

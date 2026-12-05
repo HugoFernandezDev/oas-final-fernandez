@@ -1,0 +1,36 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: vetcare-ingress
+  namespace: vetcare-prod
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}]'
+    alb.ingress.kubernetes.io/tags: Proyecto=AP10,Alumno=fernandez-hugo
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /api/mascotas
+            pathType: Prefix
+            backend:
+              service:
+                name: mascotas-service
+                port:
+                  number: 80
+          - path: /api/citas
+            pathType: Prefix
+            backend:
+              service:
+                name: citas-service
+                port:
+                  number: 80
+          - path: /api/facturacion
+            pathType: Prefix
+            backend:
+              service:
+                name: facturacion-service
+                port:
+                  number: 80

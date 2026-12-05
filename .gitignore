@@ -1,0 +1,26 @@
+# Terraform state, lock overrides, and sensitive variable files (NEVER commit!)
+**/.terraform/
+**/.terraform.lock.hcl
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfplan
+**/terraform.tfvars
+**/*.auto.tfvars
+!infra/terraform.tfvars.example
+crash.log
+
+# Secrets, kubeconfig & credentials (NEVER commit!)
+k8s/*secret*.yaml
+!k8s/*external-secret*.yaml
+*kubeconfig*
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+
+# Node & OS
+node_modules/
+npm-debug.log*
+.DS_Store
+Thumbs.db

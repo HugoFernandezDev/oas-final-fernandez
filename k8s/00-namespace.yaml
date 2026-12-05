@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: vetcare-prod
+  labels:
+    app.kubernetes.io/part-of: vetcare-sur
+    proyecto: AP10
+    alumno: fernandez-hugo

@@ -1,0 +1,16 @@
+# Copia este archivo a terraform.tfvars (ignorado por .gitignore)
+aws_region                  = "us-east-2"
+availability_zones          = ["us-east-2a", "us-east-2b"]
+cluster_name                = "vetcare-eks-fernandez"
+cluster_version             = "1.35"
+student_tag                 = "fernandez-hugo"
+node_instance_type          = "c7i-flex.large"
+node_desired_size           = 2
+node_min_size               = 1
+node_max_size               = 3
+db_instance_class           = "db.t4g.micro"
+github_repository           = "HugoFernandezDev/oas-final-fernandez"
+create_github_oidc_provider = true
+alert_email                 = "tu-correo@ejemplo.com"
+alb_dns_name                = ""
+alb_arn_suffix              = ""

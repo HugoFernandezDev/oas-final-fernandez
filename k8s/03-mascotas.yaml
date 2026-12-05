@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mascotas-service
+  namespace: vetcare-prod
+  labels:
+    app: mascotas-service
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: mascotas-service
+  template:
+    metadata:
+      labels:
+        app: mascotas-service
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+      containers:
+        - name: mascotas-service
+          image: ${ECR_MASCOTAS_URI}:v1.0.0
+          ports:
+            - containerPort: 3001
+              name: http
+          env:
+            - name: PORT
+              value: "3001"
+          envFrom:
+            - configMapRef:
+                name: vetcare-config
+            - secretRef:
+                name: vetcare-db-secret
+          resources:
+            requests:
+              cpu: 80m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /api/mascotas/ready
+              port: http
+            initialDelaySeconds: 8
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /api/mascotas/health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sh", "-c", "sleep 10"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mascotas-service
+  namespace: vetcare-prod
+  annotations:
+    alb.ingress.kubernetes.io/healthcheck-path: /api/mascotas/ready
+spec:
+  type: ClusterIP
+  selector:
+    app: mascotas-service
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

@@ -1,0 +1,153 @@
+<mxfile host="app.diagrams.net" modified="2026-12-04T23:30:00.000Z" agent="VetCare Sur AP10" version="24.7.17" type="device">
+  <diagram id="vetcare-sur-aws" name="Arquitectura Cloud VetCare Sur">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Título -->
+        <mxCell id="title" value="VetCare Sur — Arquitectura Cloud en AWS (S13 · AP10 · us-east-2)&#xa;3 Microservicios en Amazon EKS · Amazon RDS PostgreSQL Privado · S3 + CloudFront (OAC) · Secrets Manager · CI/CD OIDC" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=15;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="120" y="10" width="1140" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- Usuarios -->
+        <mxCell id="users" value="Usuarios&#xa;(Recepción / Veterinarios)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3E;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=1;aspect=fixed;shape=mxgraph.aws4.users;" vertex="1" parent="1">
+          <mxGeometry x="60" y="95" width="54" height="54" as="geometry" />
+        </mxCell>
+
+        <!-- Amazon CloudFront -->
+        <mxCell id="cloudfront" value="Amazon CloudFront (OAC)&#xa;https://*.cloudfront.net&#xa;/ -> S3 · /api/* -> ALB" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=1;aspect=fixed;shape=mxgraph.aws4.cloudfront;" vertex="1" parent="1">
+          <mxGeometry x="250" y="90" width="60" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Amazon S3 Frontend privado -->
+        <mxCell id="s3_fe" value="Amazon S3 (Privado)&#xa;Frontend estático&#xa;OAC + SSE-S3" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=1;aspect=fixed;shape=mxgraph.aws4.s3;" vertex="1" parent="1">
+          <mxGeometry x="500" y="90" width="60" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- VPC Container -->
+        <mxCell id="vpc" value="VPC vetcare-eks-fernandez-vpc (10.10.0.0/16 · 2 AZs: us-east-2a, us-east-2b) · Proyecto=AP10, Alumno=fernandez-hugo" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=1;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_vpc2;strokeColor=#8C4FFF;fillColor=#F8FAFC;verticalAlign=top;align=left;spacingLeft=30;fontColor=#1E293B;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="50" y="210" width="870" height="585" as="geometry" />
+        </mxCell>
+
+        <!-- Subredes Públicas -->
+        <mxCell id="pub_sub" value="Subredes Públicas (10.10.1.0/24, 10.10.2.0/24) · Tag: kubernetes.io/role/elb=1 · Internet Gateway" style="points=[[0,0],[1,0],[1,1],[0,1]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=11;fontStyle=1;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_security_group;strokeColor=#16A34A;fillColor=#F0FDF4;verticalAlign=top;align=left;spacingLeft=30;fontColor=#14532D;" vertex="1" parent="vpc">
+          <mxGeometry x="25" y="40" width="820" height="125" as="geometry" />
+        </mxCell>
+
+        <!-- ALB Ingress -->
+        <mxCell id="alb" value="ALB (Ingress · AWS LB Controller)&#xa;/api/mascotas · /api/citas · /api/facturacion" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;shape=mxgraph.aws4.application_load_balancer;" vertex="1" parent="pub_sub">
+          <mxGeometry x="200" y="32" width="54" height="54" as="geometry" />
+        </mxCell>
+
+        <!-- Single NAT Gateway -->
+        <mxCell id="nat" value="Single NAT Gateway&#xa;Salida a Internet (ahorro créditos)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;shape=mxgraph.aws4.nat_gateway;" vertex="1" parent="pub_sub">
+          <mxGeometry x="580" y="32" width="54" height="54" as="geometry" />
+        </mxCell>
+
+        <!-- Subredes Privadas -->
+        <mxCell id="priv_sub" value="Subredes Privadas (10.10.11.0/24, 10.10.12.0/24) · Sin IP pública" style="points=[[0,0],[1,0],[1,1],[0,1]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=11;fontStyle=1;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_security_group;strokeColor=#2563EB;fillColor=#EFF6FF;verticalAlign=top;align=left;spacingLeft=30;fontColor=#1E3A8A;" vertex="1" parent="vpc">
+          <mxGeometry x="25" y="185" width="820" height="375" as="geometry" />
+        </mxCell>
+
+        <!-- Clúster EKS -->
+        <mxCell id="eks_box" value="Amazon EKS · vetcare-eks-fernandez (K8s 1.35 · 2x c7i-flex.large · IRSA/OIDC · namespace: vetcare-prod)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#EA580C;strokeWidth=2;dashed=1;fontColor=#9A3412;" vertex="1" parent="priv_sub">
+          <mxGeometry x="20" y="35" width="780" height="205" as="geometry" />
+        </mxCell>
+
+        <!-- Microservicio 1: mascotas-service -->
+        <mxCell id="ms_mascotas" value="mascotas-service&#xa;Node.js · UID 1001 · :3001&#xa;2 réplicas · ClusterIP&#xa;mascotas_schema" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0284C7;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#0C4A6E;" vertex="1" parent="eks_box">
+          <mxGeometry x="25" y="42" width="195" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- Microservicio 2: citas-service + HPA -->
+        <mxCell id="ms_citas" value="citas-service (HPA 2→6)&#xa;Node.js · UID 1001 · :3002&#xa;Target CPU 60% · ClusterIP&#xa;citas_schema" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#1E3A8A;" vertex="1" parent="eks_box">
+          <mxGeometry x="285" y="42" width="210" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- Microservicio 3: facturacion-service -->
+        <mxCell id="ms_fact" value="facturacion-service&#xa;Node.js · UID 1001 · :3003&#xa;2 réplicas · ClusterIP&#xa;facturacion_schema" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#064E3B;" vertex="1" parent="eks_box">
+          <mxGeometry x="555" y="42" width="200" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- Addons -->
+        <mxCell id="eks_addons" value="Complementos (IRSA): AWS Load Balancer Controller · External Secrets Operator · metrics-server" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#64748B;fontSize=10;fontStyle=1;fontColor=#334155;" vertex="1" parent="eks_box">
+          <mxGeometry x="25" y="150" width="730" height="36" as="geometry" />
+        </mxCell>
+
+        <!-- Amazon RDS Privado -->
+        <mxCell id="rds" value="Amazon RDS PostgreSQL 16 (db.t4g.micro · 20 GB gp3 · Single-AZ · Publicly accessible: No)&#xa;SG: TCP 5432 solo desde nodos EKS · Esquemas aislados: mascotas_schema | citas_schema | facturacion_schema" style="sketch=0;outlineConnect=0;fontColor=#1E3A8A;gradientColor=none;fillColor=#2E27AD;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;shape=mxgraph.aws4.rds_postgresql_instance;" vertex="1" parent="priv_sub">
+          <mxGeometry x="380" y="255" width="56" height="56" as="geometry" />
+        </mxCell>
+
+        <!-- Servicios Gestionados / CI-CD a la derecha -->
+        <mxCell id="github" value="GitHub Actions (CI/CD)&#xa;OIDC (sin llaves fijas)&#xa;Build + Push + Rollout" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.8;fontSize=10.5;fontStyle=1;fontColor=#5B21B6;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="130" width="240" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ecr" value="Amazon ECR (3 repos)&#xa;mascotas / citas / facturacion&#xa;Scan on Push" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#ED7100;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10.5;fontStyle=1;aspect=fixed;shape=mxgraph.aws4.ecr;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="275" width="58" height="58" as="geometry" />
+        </mxCell>
+
+        <mxCell id="secrets" value="AWS Secrets Manager&#xa;vetcare-eks-fernandez/db-credentials&#xa;(External Secrets Operator · IRSA)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#DD344C;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;shape=mxgraph.aws4.secrets_manager;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="425" width="58" height="58" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cw" value="Amazon CloudWatch&#xa;Alarmas: ALB 5XX &amp; RDS CPU" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;shape=mxgraph.aws4.cloudwatch;" vertex="1" parent="1">
+          <mxGeometry x="1035" y="575" width="56" height="56" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sns" value="Amazon SNS&#xa;Alerta por correo" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;shape=mxgraph.aws4.sns;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="575" width="56" height="56" as="geometry" />
+        </mxCell>
+
+        <mxCell id="tf_s3" value="Terraform Backend S3&#xa;(versionado, cifrado, use_lockfile)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;shape=mxgraph.aws4.s3;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="710" width="52" height="52" as="geometry" />
+        </mxCell>
+
+        <!-- Leyenda -->
+        <mxCell id="legend" value="Leyenda:  Verde = Red pública / S3   |   Azul = Red privada / Datos   |   Naranja = EKS / ECR   |   Morado = CloudFront / ALB / CI-CD   |   Rojo/Rosa = Seguridad / Monitoreo" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;fontSize=10;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="50" y="815" width="1240" height="34" as="geometry" />
+        </mxCell>
+
+        <!-- Flechas etiquetadas -->
+        <mxCell id="e1" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#0F172A;strokeWidth=1.8;fontSize=10;fontStyle=1;" edge="1" parent="1" source="users" target="cloudfront">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="OAC (GET /)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#15803D;strokeWidth=1.6;fontSize=10;fontStyle=1;" edge="1" parent="1" source="cloudfront" target="s3_fe">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="HTTP /api/*" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#7C3AED;strokeWidth=1.8;fontSize=10;fontStyle=1;" edge="1" parent="1" source="cloudfront" target="alb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="REST /api/*" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1D4ED8;strokeWidth=1.6;fontSize=10;fontStyle=1;" edge="1" parent="1" source="alb" target="ms_citas">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="REST interno&#xa;(K8s Service)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#0284C7;strokeWidth=1.6;fontSize=9;fontStyle=1;" edge="1" parent="1" source="ms_citas" target="ms_mascotas">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="REST interno&#xa;(K8s Service)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#059669;strokeWidth=1.6;fontSize=9;fontStyle=1;" edge="1" parent="1" source="ms_citas" target="ms_fact">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="SQL :5432 (TLS)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2E27AD;strokeWidth=1.7;fontSize=10;fontStyle=1;" edge="1" parent="1" source="eks_box" target="rds">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="OIDC push imagen" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#7C3AED;strokeWidth=1.6;fontSize=10;fontStyle=1;" edge="1" parent="1" source="github" target="ecr">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="pull imágenes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;strokeColor=#EA580C;strokeWidth=1.5;fontSize=10;fontStyle=1;" edge="1" parent="1" source="ecr" target="eks_box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="IRSA sync secret" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;strokeColor=#DD344C;strokeWidth=1.5;fontSize=10;fontStyle=1;" edge="1" parent="1" source="secrets" target="eks_box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" value="métricas 5XX/CPU" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;strokeColor=#E7157B;strokeWidth=1.5;fontSize=10;fontStyle=1;" edge="1" parent="1" source="vpc" target="cw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="Email alerta" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#E7157B;strokeWidth=1.7;fontSize=10;fontStyle=1;" edge="1" parent="1" source="cw" target="sns">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
